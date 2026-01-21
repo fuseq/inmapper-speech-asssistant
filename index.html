@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>InMapper Sesli Asistan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Flag Icons CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.0.0/css/flag-icons.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Map Placeholder (Bu kısım gerçek harita ile değiştirilecek) -->
+        <div class="map-area" id="mapArea">
+            <div class="map-placeholder">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                </svg>
+                <span>Harita Alanı</span>
+            </div>
+        </div>
+
+        <!-- Bottom Sheet -->
+        <div class="bottom-sheet" id="bottomSheet">
+            <!-- Drag Handle -->
+            <div class="sheet-handle">
+                <div class="handle-bar"></div>
+            </div>
+
+            <!-- Search Bar with Assistant Button -->
+            <div class="search-row">
+                <div class="search-box">
+                    <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"/>
+                        <path d="M21 21l-4.35-4.35"/>
+                    </svg>
+                    <input type="text" id="searchInput" placeholder="Nereyi arıyorsun?" autocomplete="off">
+                </div>
+                <button class="assistant-btn" id="assistantBtn" title="Sesli Asistan">
+                    <img src="assets/icons/message.png" alt="Asistan" class="assistant-icon">
+                    <svg class="close-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Search Results Dropdown -->
+            <div class="search-results" id="searchResults"></div>
+
+            <!-- Category Buttons -->
+            <div class="category-grid" id="categoryGrid">
+                <button class="category-btn" data-category="giyim">
+                    <div class="category-icon">🛍️</div>
+                    <span>Alışveriş</span>
+                </button>
+                <button class="category-btn" data-category="yeme_icme">
+                    <div class="category-icon">🍽️</div>
+                    <span>Yemek</span>
+                </button>
+                <button class="category-btn" data-category="diger">
+                    <div class="category-icon">📍</div>
+                    <span>Diğer</span>
+                </button>
+                <button class="category-btn" data-category="tuvalet">
+                    <div class="category-icon">🚻</div>
+                    <span>Tuvalet</span>
+                </button>
+                <button class="category-btn" data-category="giris">
+                    <div class="category-icon">🚪</div>
+                    <span>Giriş</span>
+                </button>
+                <button class="category-btn" data-category="atm">
+                    <div class="category-icon">🏧</div>
+                    <span>ATM</span>
+                </button>
+            </div>
+
+            <!-- Language Selection Modal (shown on first open) -->
+            <div class="language-modal" id="languageModal">
+                <div class="language-modal-content">
+                    <img src="assets/icons/inmapper.png" alt="InMapper" class="modal-logo">
+                    <p class="modal-title">Dil Seçin / Select Language</p>
+                    <div class="language-modal-options">
+                        <button class="lang-modal-btn" data-lang="tr">
+                            <span class="fi fi-tr"></span>
+                            <span>Türkçe</span>
+                        </button>
+                        <button class="lang-modal-btn" data-lang="en">
+                            <span class="fi fi-gb"></span>
+                            <span>English</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Assistant Panel (Hidden by default) -->
+            <div class="assistant-panel" id="assistantPanel">
+                <!-- Chat History -->
+                <div class="chat-history" id="chatHistory">
+                    <!-- Messages will be added dynamically -->
+                </div>
+
+                <!-- Quick Suggestions - Infinite Scroll -->
+                <div class="quick-suggestions-wrapper">
+                    <div class="quick-suggestions" id="quickSuggestions">
+                        <button class="suggestion-chip" data-command-tr="Starbucks'a gitmek istiyorum" data-command-en="I want to go to Starbucks">
+                            <span class="chip-text" data-tr="Starbucks'a gitmek istiyorum" data-en="I want to go to Starbucks">Starbucks'a gitmek istiyorum</span>
+                        </button>
+                        <button class="suggestion-chip" data-command-tr="Yemek yiyebileceğim bir yer arıyorum" data-command-en="I'm looking for a place to eat">
+                            <span class="chip-text" data-tr="Yemek yiyebileceğim bir yer arıyorum" data-en="I'm looking for a place to eat">Yemek yiyebileceğim bir yer arıyorum</span>
+                        </button>
+                        <button class="suggestion-chip" data-command-tr="En yakın tuvalet nerede" data-command-en="Where is the nearest restroom">
+                            <span class="chip-text" data-tr="En yakın tuvalet nerede" data-en="Where is the nearest restroom">En yakın tuvalet nerede</span>
+                        </button>
+                        <button class="suggestion-chip" data-command-tr="Zara mağazası hangi katta" data-command-en="Which floor is Zara on">
+                            <span class="chip-text" data-tr="Zara mağazası hangi katta" data-en="Which floor is Zara on">Zara mağazası hangi katta</span>
+                        </button>
+                        <button class="suggestion-chip" data-command-tr="ATM nerede bulabilirim" data-command-en="Where can I find an ATM">
+                            <span class="chip-text" data-tr="ATM nerede bulabilirim" data-en="Where can I find an ATM">ATM nerede bulabilirim</span>
+                        </button>
+                        <button class="suggestion-chip" data-command-tr="Apple Store'a nasıl giderim" data-command-en="How do I get to Apple Store">
+                            <span class="chip-text" data-tr="Apple Store'a nasıl giderim" data-en="How do I get to Apple Store">Apple Store'a nasıl giderim</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Chat Input with Voice Button -->
+                <div class="chat-input-row" id="chatInputRow">
+                    <!-- Language Selector -->
+                    <div class="language-selector" id="languageSelector">
+                        <button class="language-btn" id="languageBtn">
+                            <span class="fi fi-tr lang-flag"></span>
+                            <svg class="lang-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </button>
+                        <div class="language-dropdown" id="languageDropdown">
+                            <div class="language-option selected" data-lang="tr" data-flag="fi-tr">
+                                <span class="fi fi-tr lang-flag"></span>
+                                <span>Türkçe</span>
+                            </div>
+                            <div class="language-option" data-lang="en" data-flag="fi-gb">
+                                <span class="fi fi-gb lang-flag"></span>
+                                <span>English</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chat-input-box" id="chatInputBox">
+                        <input type="text" id="chatInput" placeholder="Mesajınızı yazın..." autocomplete="off">
+                        <!-- Waveform (shown when listening) -->
+                        <div class="input-waveform" id="inputWaveform">
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                            <div class="wave-bar"></div>
+                        </div>
+                    </div>
+                    <button class="voice-btn" id="voiceBtn" title="Sesli komut">
+                        <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                            <line x1="12" y1="19" x2="12" y2="23"/>
+                            <line x1="8" y1="23" x2="16" y2="23"/>
+                        </svg>
+                        <div class="pulse-ring"></div>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0"></script>
+    <script src="units-data.js"></script>
+    <script src="facilities-data.js"></script>
+    <script src="turkish-suffix.js"></script>
+    <script src="phonetic-dictionary.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
